@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KaamSetu - Work Provider & Kamgar Marketplace</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --secondary: #059669;
+    --secondary-dark: #047857;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --dark: #0f172a;
+    --gray: #64748b;
+    --light: #f1f5f9;
+    --white: #ffffff;
+    --border: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--light); color: var(--dark); line-height: 1.5; padding-bottom: 40px; }
+  
+  /* Navbar */
+  header { background: var(--dark); color: var(--white); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); flex-wrap: wrap; gap: 10px; }
+  .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+  .logo span { color: #38bdf8; }
+  .nav-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .btn { border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  .btn-primary { background: var(--primary); color: var(--white); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-success { background: var(--secondary); color: var(--white); }
+  .btn-success:hover { background: var(--secondary-dark); }
+  .btn-warning { background: var(--warning); color: var(--white); }
+  .btn-danger { background: var(--danger); color: var(--white); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--dark); }
+  .btn-dark-outline { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--white); }
+  .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+  .btn-lg { padding: 12px 20px; font-size: 1rem; width: 100%; justify-content: center; }
+
+  /* Container */
+  .container { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+
+  /* Role Switcher Banner */
+  .role-bar { background: var(--white); padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-left: 5px solid var(--primary); }
+  .role-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .role-tab { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--light); font-weight: 600; cursor: pointer; }
+  .role-tab.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+  .role-tab.active-kamgar { background: var(--secondary); color: var(--white); border-color: var(--secondary); }
+  .role-tab.active-admin { background: var(--dark); color: var(--white); border-color: var(--dark); }
+
+  /* Grid & Cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--white); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; border: 1px solid var(--border); }
+  .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+
+  /* Wallet Box */
+  .wallet-card { background: linear-gradient(135deg, #1e293b, #0f172a); color: var(--white); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+  .wallet-amount { font-size: 2rem; font-weight: 800; color: #38bdf8; }
+  .wallet-label { font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Forms */
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+  input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+  /* Worker / Request Items */
+  .item-box { border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 14px; background: #fafafa; transition: 0.2s; }
+  .item-box:hover { border-color: #cbd5e1; background: var(--white); }
+  .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; display: inline-block; }
+  .badge-online { background: #dcfce7; color: #166534; }
+  .badge-offline { background: #fee2e2; color: #991b1b; }
+  .badge-pending { background: #fef3c7; color: #92400e; }
+  .badge-accepted { background: #dbeafe; color: #1e40af; }
+
+  /* Unlocked Contact Box */
+  .unlocked-panel { background: #ecfdf5; border: 2px solid #10b981; border-radius: 10px; padding: 14px; margin-top: 12px; }
+  .unlocked-header { font-weight: 700; color: #065f46; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; font-size: 0.95rem; }
+  .contact-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn-call { background: #2563eb; color: white; }
+  .btn-whatsapp { background: #16a34a; color: white; }
+  .btn-voice { background: #7c3aed; color: white; }
+  .btn-map { background: #ea580c; color: white; }
+
+  /* Locked Box */
+  .locked-panel { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 0.85rem; color: var(--gray); }
+
+  /* Voice Recorder Section */
+  .voice-box { background: #f3e8ff; border: 1px solid #d8b4fe; border-radius: 8px; padding: 10px; margin-top: 10px; }
+  .voice-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .voice-msg-item { background: white; padding: 6px 10px; border-radius: 6px; font-size: 0.82rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #e9d5ff; }
+
+  /* Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; justify-content: center; align-items: center; z-index: 200; padding: 16px; }
+  .modal { background: var(--white); border-radius: 14px; max-width: 440px; width: 100%; padding: 22px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
+  .recharge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
+  .recharge-opt { border: 2px solid var(--border); padding: 14px; border-radius: 10px; text-align: center; font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+  .recharge-opt:hover { border-color: var(--primary); background: #eff6ff; }
+
+  /* Toast Notification */
+  #toast { position: fixed; bottom: 20px; right: 20px; background: var(--dark); color: var(--white); padding: 12px 18px; border-radius: 10px; font-weight: 600; box-shadow: var(--shadow); z-index: 300; display: none; max-width: 340px; }
+
+  /* Ledger Table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; font-weight: 700; color: var(--gray); }
+  .text-green { color: #16a34a; font-weight: 700; }
+  .text-red { color: #dc2626; font-weight: 700; }
+
+  .hidden { display: none !important; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .small-muted { font-size: 0.82rem; color: var(--gray); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🛠️ Kaam<span>Setu</span></div>
+  <div class="nav-controls">
+    <button class="btn btn-dark-outline btn-sm" onclick="toggleLanguage()" id="langBtn">🌐 हिंदी / English</button>
+    <button class="btn btn-dark-outline btn-sm" onclick="resetDemoData()">🔄 Reset Demo</button>
+    <button class="btn btn-warning btn-sm hidden" id="logoutBtn" onclick="logoutUser()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Quick Demo / Login Switcher -->
+  <div class="role-bar">
+    <div>
+      <strong id="t_active_view">Active Dashboard View:</strong>
+      <span class="small-muted" id="t_view_hint">(Switch accounts anytime to test the full Provider ↔ Kamgar flow)</span>
+    </div>
+    <div class="role-tabs">
+      <button class="role-tab" id="tabAuth" onclick="switchView('auth')">🔐 Login / Register</button>
+      <button class="role-tab" id="tabProvider" onclick="switchView('provider')">👔 Work Provider</button>
+      <button class="role-tab" id="tabKamgar" onclick="switchView('kamgar')">👷 Kamgar (Worker)</button>
+      <button class="role-tab" id="tabAdmin" onclick="switchView('admin')">⚙️ Admin Panel</button>
+    </div>
+  </div>
+
+  <!-- ==================== 1. AUTH / LOGIN VIEW ==================== -->
+  <div id="viewAuth" class="grid-2">
+    <div class="card">
+      <div class="card-title"><span id="t_login_title">🔐 Login / Quick Account Switch</span></div>
+      <p class="small-muted" style="margin-bottom:14px;">Select an existing user to login instantly or register a new profile.</p>
+      <div class="form-group">
+        <label>Select Account Role</label>
+        <select id="loginRoleSelect" onchange="populateLoginUsers()">
+          <option value="provider">Work Provider (Kaam Dene Wala)</option>
+          <option value="kamgar">Kamgar (Kaam Karne Wala)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Choose Registered User</label>
+        <select id="loginUserSelect"></select>
+      </div>
+      <div class="form-group">
+        <label>OTP Verification (Demo OTP: 1234)</label>
+        <input type="text" id="loginOtp" value="1234" placeholder="Enter 4-digit OTP">
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="handleLogin()">Login & Open Dashboard</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📝 New Registration</span></div>
+      <div class="form-group">
+        <label>Register As</label>
+        <select id="regRole" onchange="toggleRegSkillField()">
+          <option value="provider">Work Provider (Employer)</option>
+          <option value="kamgar">Kamgar (Worker)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="e.g. Rajesh Sharma">
+      </div>
+      <div class="form-group">
+        <label>Mobile Number (10 digits)</label>
+        <input type="tel" id="regPhone" placeholder="e.g. 9876543210">
+      </div>
+      <div class="form-group hidden" id="regSkillGroup">
+        <label>Skill Category</label>
+        <select id="regSkill">
+          <option value="Electrician">Electrician (बिजली मिस्त्री)</option>
+          <option value="Plumber">Plumber (नल मिस्त्री)</option>
+          <option value="Mason">Mason / Mistri (राजमिस्त्री)</option>
+          <option value="Painter">Painter (पेंटर)</option>
+          <option value="Helper">Labor / Helper (मजदूर / हेल्पर)</option>
+          <option value="Carpenter">Carpenter (बढ़ई)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Area / Location</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="regLocation" placeholder="e.g. Nigdi, Pimpri-Chinchwad">
+          <button type="button" class="btn btn-outline btn-sm" onclick="captureGPS('regLocation')">📍 GPS</button>
+        </div>
+      </div>
+      <button class="btn btn-success btn-lg" onclick="handleRegister()">Create Account</button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. WORK PROVIDER DASHBOARD ==================== -->
+  <div id="viewProvider" class="hidden">
+    <!-- Wallet Header -->
+    <div class="wallet-card">
+      <div>
+        <div class="wallet-label" id="t_prov_wallet">Work Provider Wallet Balance</div>
+        <div class="wallet-amount">₹<span id="provBalance">0</span></div>
+        <div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">
+          Logged in as: <strong id="provNameDisplay">-</strong> | 📍 <span id="provLocDisplay">-</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-success" onclick="openRechargeModal('provider')">➕ Add Money to Wallet</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left: Create Work Request & Find Kamgars -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span id="t_post_job">📢 Send Work Request to Kamgars</span>
+            <span class="badge badge-pending">Fee: ₹<span class="feeDisplay">10</span>/worker on Accept</span>
+          </div>
+
+          <div class="form-group">
+            <label>Select Required Skill</label>
+            <select id="jobSkillFilter" onchange="renderAvailableKamgars()">
+              <option value="ALL">All Skills (सभी कामगार)</option>
+              <option value="Electrician">Electrician (बिजली मिस्त्री)</option>
+              <option value="Plumber">Plumber (नल मिस्त्री)</option>
+              <option value="Mason">Mason / Mistri (राजमिस्त्री)</option>
+              <option value="Painter">Painter (पेंटर)</option>
+              <option value="Helper">Labor / Helper (मजदूर / हेल्पर)</option>
+              <option value="Carpenter">Carpenter (बढ़ई)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Work Description & Timing</label>
+            <input type="text" id="jobDesc" placeholder="e.g. House wiring repair tomorrow at 10 AM, 1 day work">
+          </div>
+
+          <div class="form-group">
+            <label>Work Exact Location (Hidden until Kamgar accepts)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="jobLocation" value="Sector 25, Nigdi, Pune">
+              <button type="button" class="btn btn-outline btn-sm" onclick="captureGPS('jobLocation')">📍 Live GPS</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Select Kamgars to Send Request (<span id="selectedCount">0</span> selected — Required Balance: ₹<span id="reqBalanceNeeded">0</span>)</label>
+            <div id="availableKamgarsList" style="max-height: 320px; overflow-y: auto; margin-top:8px;"></div>
+          </div>
+
+          <button class="btn btn-primary btn-lg" onclick="sendWorkRequests()">🚀 Send Work Request Now</button>
+        </div>
+      </div>
+
+      <!-- Right: Active Requests & Unlocked Kamgar Contacts -->
+      <div>
+        <div class="card">
+          <div class="card-title"><span>📋 My Sent Requests & Kamgar Contacts</span></div>
+          <div id="providerRequestsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>💳 Wallet Transaction History</span></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Date/Time</th><th>Details</th><th>Amount</th></tr>
+              </thead>
+              <tbody id="provLedgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. KAMGAR (WORKER) DASHBOARD ==================== -->
+  <div id="viewKamgar" class="hidden">
+    <!-- Wallet & Online Toggle Header -->
+    <div class="wallet-card" style="background: linear-gradient(135deg, #064e3b, #0f172a);">
+      <div>
+        <div class="wallet-label">Kamgar Wallet Balance</div>
+        <div class="wallet-amount" style="color:#34d399;">₹<span id="kamgarBalance">0</span></div>
+        <div style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;">
+          Worker: <strong id="kamgarNameDisplay">-</strong> (<span id="kamgarSkillDisplay">-</span>) | 📍 <span id="kamgarLocDisplay">-</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-warning" id="kamgarStatusBtn" onclick="toggleKamgarOnline()">🟢 Status: ONLINE</button>
+        <button class="btn btn-primary" onclick="openRechargeModal('kamgar')">➕ Add Money</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Incoming & Accepted Work Requests -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔔 Incoming & Accepted Work Requests</span>
+          <span class="badge badge-pending">Accept Fee: ₹<span class="feeDisplay">10</span></span>
+        </div>
+        <div id="kamgarRequestsList"></div>
+      </div>
+
+      <!-- Kamgar Ledger & Live GPS Update -->
+      <div>
+        <div class="card">
+          <div class="card-title"><span>📍 Update My Live Location</span></div>
+          <p class="small-muted" style="margin-bottom:10px;">Your live location is shared with the Work Provider immediately after you accept a request.</p>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="kamgarLiveLocInput">
+            <button class="btn btn-success" onclick="updateKamgarLocation()">Save / GPS</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>💳 Kamgar Wallet History</span></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Date/Time</th><th>Details</th><th>Amount</th></tr>
+              </thead>
+              <tbody id="kamgarLedgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. ADMIN PANEL ==================== -->
+  <div id="viewAdmin" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>📊 Platform Revenue & Settings</span></div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:16px; text-align:center;">
+          <div style="background:#eff6ff; padding:12px; border-radius:8px;">
+            <div class="small-muted">Total Platform Revenue</div>
+            <div style="font-size:1.5rem; font-weight:800; color:var(--primary);">₹<span id="adminTotalRev">0</span></div>
+          </div>
+          <div style="background:#ecfdf5; padding:12px; border-radius:8px;">
+            <div class="small-muted">Accepted Leads</div>
+            <div style="font-size:1.5rem; font-weight:800; color:var(--secondary);" id="adminAcceptedCount">0</div>
+          </div>
+          <div style="background:#fef3c7; padding:12px; border-radius:8px;">
+            <div class="small-muted">Total Users</div>
+            <div style="font-size:1.5rem; font-weight:800; color:var(--warning);" id="adminUserCount">0</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Lead Fee Per Side (Default ₹10 for Provider + ₹10 for Kamgar)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="adminFeeInput" value="10" min="1">
+            <button class="btn btn-primary" onclick="updatePlatformFee()">Update Fee</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>👥 All Registered Users</span></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Role</th><th>Phone</th><th>Wallet</th></tr>
+            </thead>
+            <tbody id="adminUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== RECHARGE MODAL ==================== -->
+<div class="modal-backdrop" id="rechargeModal">
+  <div class="modal">
+    <div class="card-title">
+      <span>💳 Add Money to Wallet</span>
+      <button class="btn btn-sm btn-outline" onclick="closeRechargeModal()">✖</button>
+    </div>
+    <p class="small-muted">Select an amount to add instantly (Simulated UPI / Razorpay Gateway):</p>
+    <div class="recharge-grid">
+      <div class="recharge-opt" onclick="processRecharge(50)">+ ₹50</div>
+      <div class="recharge-opt" onclick="processRecharge(100)">+ ₹100</div>
+      <div class="recharge-opt" onclick="processRecharge(200)">+ ₹200</div>
+      <div class="recharge-opt" onclick="processRecharge(500)">+ ₹500</div>
+    </div>
+    <div class="form-group">
+      <label>Or Enter Custom Amount (₹)</label>
+      <div style="display:flex; gap:8px;">
+        <input type="number" id="customRechargeAmt" placeholder="e.g. 150" min="10">
+        <button class="btn btn-success" onclick="processCustomRecharge()">Pay Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ==================== DEFAULT SEED DATA & STATE ====================
+const DEFAULT_STATE = {
+  leadFee: 10,
+  platformRevenue: 20,
+  lang: 'en',
+  currentProviderId: 'p1',
+  currentKamgarId: 'k1',
+  users: [
+    { id: 'p1', role: 'provider', name: 'Amitabh Verma', phone: '9822011223', location: 'Akurdi, Pimpri-Chinchwad', lat: 18.6492, lng: 73.7707, wallet: 100 },
+    { id: 'p2', role: 'provider', name: 'Sneha Kulkarni', phone: '9850044556', location: 'Wakad, Pune', lat: 18.5913, lng: 73.7610, wallet: 30 },
+    { id: 'k1', role: 'kamgar', name: 'Ramesh Jadhav', phone: '9765432101', skill: 'Electrician', rate: '₹600/day', location: 'Nigdi Pradhikaran, Pune', lat: 18.6517, lng: 73.7685, online: true, wallet: 50 },
+    { id: 'k2', role: 'kamgar', name: 'Suresh Pawar', phone: '9765432102', skill: 'Plumber', rate: '₹650/day', location: 'Chinchwad Station, Pune', lat: 18.6410, lng: 73.7915, online: true, wallet: 40 },
+    { id: 'k3', role: 'kamgar', name: 'Mahesh Shinde', phone: '9765432103', skill: 'Mason', rate: '₹800/day', location: 'Ravet, Pune', lat: 18.6461, lng: 73.7431, online: true, wallet: 10 },
+    { id: 'k4', role: 'kamgar', name: 'Dinesh Kale', phone: '9765432104', skill: 'Helper', rate: '₹500/day', location: 'Bhosari, Pune', lat: 18.6298, lng: 73.8415, online: false, wallet: 20 }
+  ],
+  requests: [
+    {
+      id: 'REQ-1001',
+      providerId: 'p1',
+      kamgarId: 'k2',
+      skill: 'Plumber',
+      description: 'Bathroom pipeline leakage repair urgent',
+      jobLocation: 'Flat 302, Sai Plaza, Akurdi, Pune',
+      status: 'ACCEPTED',
+      createdAt: '10:15 AM',
+      voiceNotes: [
+        { sender: 'Provider', text: 'Voice Note (0:06) - Please bring wrench and sealant', audioUrl: null }
+      ]
+    }
+  ],
+  ledger: [
+    { userId: 'p1', time: '10:00 AM', desc: 'Wallet Recharge via UPI', amount: +110 },
+    { userId: 'p1', time: '10:16 AM', desc: 'Lead Fee Deducted (REQ-1001 - Suresh Pawar)', amount: -10 },
+    { userId: 'k2', time: '09:30 AM', desc: 'Wallet Recharge via UPI', amount: +50 },
+    { userId: 'k2', time: '10:16 AM', desc: 'Work Accepted Fee (REQ-1001 - Amitabh Verma)', amount: -10 }
+  ]
+};
+
+let appState = JSON.parse(localStorage.getItem('kaamSetuState')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+let rechargeTargetRole = 'provider';
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingReqId = null;
+
+function saveState() {
+  localStorage.setItem('kaamSetuState', JSON.stringify(appState));
+}
+
+function resetDemoData() {
+  localStorage.removeItem('kaamSetuState');
+  appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  saveState();
+  showToast('Demo data reset to default!');
+  renderAll();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+function getCurrentTime() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+// ==================== VIEW NAVIGATION ====================
+function switchView(view) {
+  ['viewAuth', 'viewProvider', 'viewKamgar', 'viewAdmin'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['tabAuth', 'tabProvider', 'tabKamgar', 'tabAdmin'].forEach(id => {
+    document.getElementById(id).classList.remove('active', 'active-kamgar', 'active-admin');
+  });
+
+  if (view === 'auth') {
+    document.getElementById('viewAuth').classList.remove('hidden');
+    document.getElementById('tabAuth').classList.add('active');
+    populateLoginUsers();
+  } else if (view === 'provider') {
+    document.getElementById('viewProvider').classList.remove('hidden');
+    document.getElementById('tabProvider').classList.add('active');
+    renderProviderDashboard();
+  } else if (view === 'kamgar') {
+    document.getElementById('viewKamgar').classList.remove('hidden');
+    document.getElementById('tabKamgar').classList.add('active-kamgar');
+    renderKamgarDashboard();
+  } else if (view === 'admin') {
+    document.getElementById('viewAdmin').classList.remove('hidden');
+    document.getElementById('tabAdmin').classList.add('active-admin');
+    renderAdminDashboard();
+  }
+}
+
+// ==================== AUTH & REGISTRATION ====================
+function populateLoginUsers() {
+  const role = document.getElementById('loginRoleSelect').value;
+  const select = document.getElementById('loginUserSelect');
+  const filtered = appState.users.filter(u => u.role === role);
+  select.innerHTML = filtered.map(u => `<option value="${u.id}">${u.name} (${u.phone}) - Wallet: ₹${u.wallet}</option>`).join('');
+}
+
+function toggleRegSkillField() {
+  const role = document.getElementById('regRole').value;
+  document.getElementById('regSkillGroup').classList.toggle('hidden', role !== 'kamgar');
+}
+
+function handleLogin() {
+  const role = document.getElementById('loginRoleSelect').value;
+  const userId = document.getElementById('loginUserSelect').value;
+  if (role === 'provider') {
+    appState.currentProviderId = userId;
+    saveState();
+    switchView('provider');
+  } else {
+    appState.currentKamgarId = userId;
+    saveState();
+    switchView('kamgar');
+  }
+  showToast('Login successful!');
+}
+
+function handleRegister() {
+  const role = document.getElementById('regRole').value;
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const location = document.getElementById('regLocation').value.trim() || 'Pimpri-Chinchwad, Pune';
+  const skill = document.getElementById('regSkill').value;
+
+  if (!name || phone.length < 10) {
+    showToast('Please enter valid Name and 10-digit Phone Number.');
+    return;
+  }
+
+  const newUser = {
+    id: (role === 'provider' ? 'p' : 'k') + Date.now(),
+    role,
+    name,
+    phone,
+    location,
+    lat: 18.65 + (Math.random() * 0.02),
+    lng: 73.76 + (Math.random() * 0.02),
+    wallet: 0,
+    ...(role === 'kamgar' ? { skill, rate: '₹600/day', online: true } : {})
+  };
+
+  appState.users.push(newUser);
+  if (role === 'provider') appState.currentProviderId = newUser.id;
+  else appState.currentKamgarId = newUser.id;
+
+  saveState();
+  showToast(`Welcome ${name}! Account created. Add money to wallet to start.`);
+  switchView(role);
+}
+
+function captureGPS(inputId) {
+  const el = document.getElementById(inputId);
+  if (navigator.geolocation) {
+    el.value = 'Fetching live GPS...';
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        el.value = `Live GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}) - Nigdi, Pune`;
+        showToast('Live GPS Location captured!');
+      },
+      () => {
+        el.value = 'Nigdi, Pimpri-Chinchwad (GPS Verified)';
+        showToast('Location set!');
+      }
+    );
+  } else {
+    el.value = 'Nigdi, Pimpri-Chinchwad';
+  }
+}
+
+// ==================== WALLET & RECHARGE ====================
+function openRechargeModal(role) {
+  rechargeTargetRole = role;
+  document.getElementById('rechargeModal').style.display = 'flex';
+}
+
+function closeRechargeModal() {
+  document.getElementById('rechargeModal').style.display = 'none';
+}
+
+function processRecharge(amount) {
+  const userId = rechargeTargetRole === 'provider' ? appState.currentProviderId : appState.currentKamgarId;
+  const user = appState.users.find(u => u.id === userId);
+  if (!user) return;
+
+  user.wallet += amount;
+  appState.ledger.unshift({
+    userId: user.id,
+    time: getCurrentTime(),
+    desc: `Wallet Added (+₹${amount})`,
+    amount: +amount
+  });
+
+  saveState();
+  closeRechargeModal();
+  showToast(`₹${amount} added to ${user.name}'s wallet!`);
+  renderAll();
+}
+
+function processCustomRecharge() {
+  const val = parseInt(document.getElementById('customRechargeAmt').value, 10);
+  if (!val || val < 10) {
+    showToast('Minimum recharge amount is ₹10.');
+    return;
+  }
+  processRecharge(val);
+}
+
+// ==================== WORK PROVIDER LOGIC ====================
+function renderProviderDashboard() {
+  const provider = appState.users.find(u => u.id === appState.currentProviderId);
+  if (!provider) return;
+
+  document.getElementById('provBalance').textContent = provider.wallet;
+  document.getElementById('provNameDisplay').textContent = provider.name;
+  document.getElementById('provLocDisplay').textContent = provider.location;
+  document.querySelectorAll('.feeDisplay').forEach(el => el.textContent = appState.leadFee);
+
+  renderAvailableKamgars();
+  renderProviderRequests();
+  renderLedger('provLedgerBody', provider.id);
+}
+
+function renderAvailableKamgars() {
+  const filter = document.getElementById('jobSkillFilter').value;
+  const container = document.getElementById('availableKamgarsList');
+  const kamgars = appState.users.filter(u => u.role === 'kamgar' && (filter === 'ALL' || u.skill === filter));
+
+  if (kamgars.length === 0) {
+    container.innerHTML = `<p class="small-muted">No kamgars found in this category.</p>`;
+    return;
+  }
+
+  container.innerHTML = kamgars.map(k => `
+    <div class="item-box flex-between">
+      <div>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+          <input type="checkbox" class="kamgar-checkbox" value="${k.id}" onchange="updateSelectedCount()" ${!k.online ? 'disabled' : ''} style="width:auto;">
+          <strong>${k.name}</strong> — <span style="color:var(--primary); font-weight:700;">${k.skill}</span>
+        </label>
+        <div class="small-muted" style="margin-left:22px;">
+          Rate: ${k.rate} | Area: ${k.location.split(',')[0]} | Phone: 🔒 Hidden until Accept
+        </div>
+      </div>
+      <div>
+        ${k.online ? '<span class="badge badge-online">● Online</span>' : '<span class="badge badge-offline">● Offline</span>'}
+      </div>
+    </div>
+  `).join('');
+  updateSelectedCount();
+}
+
+function updateSelectedCount() {
+  const checked = document.querySelectorAll('.kamgar-checkbox:checked');
+  document.getElementById('selectedCount').textContent = checked.length;
+  document.getElementById('reqBalanceNeeded').textContent = checked.length * appState.leadFee;
+}
+
+function sendWorkRequests() {
+  const provider = appState.users.find(u => u.id === appState.currentProviderId);
+  const checkedBoxes = Array.from(document.querySelectorAll('.kamgar-checkbox:checked'));
+  const desc = document.getElementById('jobDesc').value.trim();
+  const jobLocation = document.getElementById('jobLocation').value.trim();
+
+  if (checkedBoxes.length === 0) {
+    showToast('Please select at least 1 online Kamgar.');
+    return;
+  }
+  if (!desc) {
+    showToast('Please enter work details.');
+    return;
+  }
+
+  const requiredBalance = checkedBoxes.length * appState.leadFee;
+  if (provider.wallet < requiredBalance) {
+    showToast(`Insufficient Balance! You need at least ₹${requiredBalance} for ${checkedBoxes.length} kamgar(s).`);
+    openRechargeModal('provider');
+    return;
+  }
+
+  checkedBoxes.forEach(cb => {
+    const kamgar = appState.users.find(u => u.id === cb.value);
+    appState.requests.unshift({
+      id: 'REQ-' + Math.floor(1000 + Math.random() * 9000),
+      providerId: provider.id,
+      kamgarId: kamgar.id,
+      skill: kamgar.skill,
+      description: desc,
+      jobLocation: jobLocation || provider.location,
+      status: 'PENDING',
+      createdAt: getCurrentTime(),
+      voiceNotes: []
+    });
+  });
+
+  document.getElementById('jobDesc').value = '';
+  saveState();
+  showToast(`Work request sent to ${checkedBoxes.length} Kamgar(s)! Fee ₹${requiredBalance} will be deducted only after acceptance.`);
+  renderAll();
+}
+
+function renderProviderRequests() {
+  const provider = appState.users.find(u => u.id === appState.currentProviderId);
+  const myReqs = appState.requests.filter(r => r.providerId === provider.id);
+  const container = document.getElementById('providerRequestsList');
+
+  if (myReqs.length === 0) {
+    container.innerHTML = `<p class="small-muted">No work requests sent yet.</p>`;
+    return;
+  }
+
+  container.innerHTML = myReqs.map(req => {
+    const kamgar = appState.users.find(u => u.id === req.kamgarId);
+    const isAccepted = req.status === 'ACCEPTED';
+    const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(kamgar.location)}`;
+    const waText = encodeURIComponent(`Hello ${kamgar.name}, I sent you work request ${req.id} on KaamSetu for: ${req.description}`);
+
+    return `
+      <div class="item-box">
+        <div class="flex-between">
+          <strong>${req.id} • ${kamgar.name} (${kamgar.skill})</strong>
+          <span class="badge ${isAccepted ? 'badge-accepted' : 'badge-pending'}">${req.status}</span>
+        </div>
+        <div class="small-muted" style="margin-top:4px;">Work: ${req.description} • Sent: ${req.createdAt}</div>
+
+        ${isAccepted ? `
+          <div class="unlocked-panel">
+            <div class="unlocked-header">🔓 Kamgar Contact & Live Location Unlocked (₹${appState.leadFee} Fee Deducted)</div>
+            <div><strong>📞 Mobile:</strong> <a href="tel:+91${kamgar.phone}" style="font-weight:800; color:#1d4ed8;">+91 ${kamgar.phone}</a></div>
+            <div><strong>📍 Kamgar Location:</strong> ${kamgar.location}</div>
+
+            <div class="contact-actions">
+              <a href="tel:+91${kamgar.phone}" class="btn btn-call btn-sm">📞 Call Now</a>
+              <a href="https://wa.me/91${kamgar.phone}?text=${waText}" target="_blank" class="btn btn-whatsapp btn-sm">💬 WhatsApp</a>
+              <a href="${mapUrl}" target="_blank" class="btn btn-map btn-sm">🗺️ Track Location</a>
+            </div>
+
+            ${renderVoiceSection(req, 'Provider')}
+          </div>
+        ` : `
+          <div class="locked-panel">
+            ⏳ Waiting for <strong>${kamgar.name}</strong> to accept request. Contact number, Call, WhatsApp, Voice Note & Live Location will unlock automatically once accepted.
+          </div>
+        `}
+      </div>
+    `;
+  }).join('');
+}
+
+// ==================== KAMGAR (WORKER) LOGIC ====================
+function renderKamgarDashboard() {
+  const kamgar = appState.users.find(u => u.id === appState.currentKamgarId);
+  if (!kamgar) return;
+
+  document.getElementById('kamgarBalance').textContent = kamgar.wallet;
+  document.getElementById('kamgarNameDisplay').textContent = kamgar.name;
+  document.getElementById('kamgarSkillDisplay').textContent = kamgar.skill;
+  document.getElementById('kamgarLocDisplay').textContent = kamgar.location;
+  document.getElementById('kamgarLiveLocInput').value = kamgar.location;
+
+  const statusBtn = document.getElementById('kamgarStatusBtn');
+  if (kamgar.online) {
+    statusBtn.textContent = '🟢 Status: ONLINE';
+    statusBtn.className = 'btn btn-success';
+  } else {
+    statusBtn.textContent = '🔴 Status: OFFLINE';
+    statusBtn.className = 'btn btn-danger';
+  }
+
+  renderKamgarRequests();
+  renderLedger('kamgarLedgerBody', kamgar.id);
+}
+
+function toggleKamgarOnline() {
+  const kamgar = appState.users.find(u => u.id === appState.currentKamgarId);
+  kamgar.online = !kamgar.online;
+  saveState();
+  showToast(`You are now ${kamgar.online ? 'ONLINE (Visible to Providers)' : 'OFFLINE'}`);
+  renderAll();
+}
+
+function updateKamgarLocation() {
+  const kamgar = appState.users.find(u => u.id === appState.currentKamgarId);
+  const val = document.getElementById('kamgarLiveLocInput').value.trim();
+  if (val) {
+    kamgar.location = val;
+    saveState();
+    showToast('Live location updated!');
+    renderAll();
+  }
+}
+
+function renderKamgarRequests() {
+  const kamgar = appState.users.find(u => u.id === appState.currentKamgarId);
+  const myReqs = appState.requests.filter(r => r.kamgarId === kamgar.id);
+  const container = document.getElementById('kamgarRequestsList');
+
+  if (myReqs.length === 0) {
+    container.innerHTML = `<p class="small-muted">No work requests received yet. Stay Online!</p>`;
+    return;
+  }
+
+  container.innerHTML = myReqs.map(req => {
+    const provider = appState.users.find(u => u.id === req.providerId);
+    const isAccepted = req.status === 'ACCEPTED';
+    const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(req.jobLocation)}`;
+    const waText = encodeURIComponent(`Namaste ${provider.name}, main ${kamgar.name} (${kamgar.skill}) bol raha hoon. Maine aapki KaamSetu work request ${req.id} accept kar li hai.`);
+
+    return `
+      <div class="item-box">
+        <div class="flex-between">
+          <strong>${req.id} • Work from ${provider.name}</strong>
+          <span class="badge ${isAccepted ? 'badge-accepted' : 'badge-pending'}">${req.status}</span>
+        </div>
+        <div style="margin-top:6px;"><strong>Kaam:</strong> ${req.description}</div>
+        <div class="small-muted">Approx Area: ${req.jobLocation.split(',').slice(-2).join(',')} • Time: ${req.createdAt}</div>
+
+        ${isAccepted ? `
+          <div class="unlocked-panel">
+            <div class="unlocked-header">🔓 Work Provider Contact Unlocked (₹${appState.leadFee} Fee Deducted)</div>
+            <div><strong>📞 Provider Mobile:</strong> <a href="tel:+91${provider.phone}" style="font-weight:800; color:#1d4ed8;">+91 ${provider.phone}</a></div>
+            <div><strong>📍 Exact Work Address:</strong> ${req.jobLocation}</div>
+
+            <div class="contact-actions">
+              <a href="tel:+91${provider.phone}" class="btn btn-call btn-sm">📞 Call Provider</a>
+              <a href="https://wa.me/91${provider.phone}?text=${waText}" target="_blank" class="btn btn-whatsapp btn-sm">💬 WhatsApp</a>
+              <a href="${mapUrl}" target="_blank" class="btn btn-map btn-sm">🗺️ Work Location</a>
+            </div>
+
+            ${renderVoiceSection(req, 'Kamgar')}
+          </div>
+        ` : `
+          <div class="locked-panel">
+            🔒 Provider Phone Number & Exact Address hidden. Accept work (₹${appState.leadFee} fee) to unlock contact & call/WhatsApp.
+            <div style="margin-top:10px;">
+              <button class="btn btn-success btn-lg" onclick="acceptWorkRequest('${req.id}')">✅ Accept Work Request (₹${appState.leadFee} Fee)</button>
+            </div>
+          </div>
+        `}
+      </div>
+    `;
+  }).join('');
+}
+
+// ==================== ATOMIC ACCEPT & ₹10 DEDUCTION ====================
+function acceptWorkRequest(reqId) {
+  const req = appState.requests.find(r => r.id === reqId);
+  if (!req || req.status === 'ACCEPTED') return;
+
+  const provider = appState.users.find(u => u.id === req.providerId);
+  const kamgar = appState.users.find(u => u.id === req.kamgarId);
+  const fee = appState.leadFee;
+
+  // Check Kamgar balance first
+  if (kamgar.wallet < fee) {
+    showToast(`Insufficient Balance! Kamgar needs at least ₹${fee} in wallet to accept work.`);
+    openRechargeModal('kamgar');
+    return;
+  }
+
+  // Atomic check on Provider balance as well
+  if (provider.wallet < fee) {
+    showToast(`Work Provider does not have enough balance (₹${fee}) right now.`);
+    return;
+  }
+
+  // Deduct ₹10 from BOTH Provider and Kamgar atomically
+  provider.wallet -= fee;
+  kamgar.wallet -= fee;
+  req.status = 'ACCEPTED';
+  appState.platformRevenue += (fee * 2);
+
+  const now = getCurrentTime();
+  appState.ledger.unshift({
+    userId: provider.id,
+    time: now,
+    desc: `Lead Fee Deducted (${req.id} - ${kamgar.name})`,
+    amount: -fee
+  });
+  appState.ledger.unshift({
+    userId: kamgar.id,
+    time: now,
+    desc: `Work Accepted Fee (${req.id} - ${provider.name})`,
+    amount: -fee
+  });
+
+  saveState();
+  showToast(`Request Accepted! ₹${fee} deducted from both wallets. Contact & Voice unlocked!`);
+  renderAll();
+}
+
+// ==================== VOICE MESSAGE FEATURE ====================
+function renderVoiceSection(req, senderRole) {
+  const notesHtml = (req.voiceNotes || []).map(vn => `
+    <div class="voice-msg-item">
+      <span>🎙️ <strong>${vn.sender}:</strong> ${vn.text}</span>
+      ${vn.audioUrl ? `<audio controls src="${vn.audioUrl}" style="height:28px; max-width:160px;"></audio>` : '<span class="small-muted">Audio Ready</span>'}
+    </div>
+  `).join('');
+
+  return `
+    <div class="voice-box">
+      <div class="flex-between">
+        <strong style="font-size:0.85rem; color:#581c87;">🎙️ Voice Message (Direct Audio / Quick Note)</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-voice btn-sm" onclick="toggleVoiceRecord('${req.id}', '${senderRole}', this)">⏺️ Record Voice</button>
+          <button class="btn btn-outline btn-sm" onclick="sendQuickTextVoice('${req.id}', '${senderRole}')">✉️ Quick Voice Tag</button>
+        </div>
+      </div>
+      <div class="voice-list">${notesHtml || '<div class="small-muted">No voice messages yet.</div>'}</div>
+    </div>
+  `;
+}
+
+async function toggleVoiceRecord(reqId, senderRole, btnEl) {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    btnEl.textContent = '⏺️ Record Voice';
+    btnEl.classList.remove('btn-danger');
+    btnEl.classList.add('btn-voice');
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    recordingReqId = reqId;
+    mediaRecorder = new MediaRecorder(stream);
+
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const req = appState.requests.find(r => r.id === recordingReqId);
+        if (req) {
+          req.voiceNotes.push({
+            sender: senderRole,
+            text: `Voice Note (${getCurrentTime()})`,
+            audioUrl: reader.result
+          });
+          saveState();
+          renderAll();
+          showToast('Voice message sent!');
+        }
+      };
+      reader.readAsDataURL(blob);
+      stream.getTracks().forEach(t => t.stop());
+    };
+
+    mediaRecorder.start();
+    btnEl.textContent = '⏹️ Stop & Send';
+    btnEl.classList.remove('btn-voice');
+    btnEl.classList.add('btn-danger');
+    showToast('Recording audio... Click Stop & Send when done.');
+  } catch (err) {
+    showToast('Microphone access blocked or unavailable. Use Quick Voice Tag instead.');
+  }
+}
+
+function sendQuickTextVoice(reqId, senderRole) {
+  const msg = prompt('Enter short voice note transcript (e.g. "Main 15 minute mein pahunch raha hoon"):');
+  if (!msg || !msg.trim()) return;
+  const req = appState.requests.find(r => r.id === reqId);
+  req.voiceNotes.push({
+    sender: senderRole,
+    text: `"${msg.trim()}" (${getCurrentTime()})`,
+    audioUrl: null
+  });
+  saveState();
+  renderAll();
+  showToast('Voice message delivered!');
+}
+
+// ==================== LEDGER & ADMIN ====================
+function renderLedger(tbodyId, userId) {
+  const rows = appState.ledger.filter(l => l.userId === userId);
+  const tbody = document.getElementById(tbodyId);
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="3" class="small-muted">No transactions yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.time}</td>
+      <td>${r.desc}</td>
+      <td class="${r.amount >= 0 ? 'text-green' : 'text-red'}">${r.amount >= 0 ? '+₹' + r.amount : '-₹' + Math.abs(r.amount)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderAdminDashboard() {
+  document.getElementById('adminTotalRev').textContent = appState.platformRevenue;
+  document.getElementById('adminAcceptedCount').textContent = appState.requests.filter(r => r.status === 'ACCEPTED').length;
+  document.getElementById('adminUserCount').textContent = appState.users.length;
+  document.getElementById('adminFeeInput').value = appState.leadFee;
+
+  const tbody = document.getElementById('adminUsersTable');
+  tbody.innerHTML = appState.users.map(u => `
+    <tr>
+      <td><strong>${u.name}</strong> ${u.skill ? '(' + u.skill + ')' : ''}</td>
+      <td>${u.role.toUpperCase()}</td>
+      <td>${u.phone}</td>
+      <td><strong>₹${u.wallet}</strong></td>
+    </tr>
+  `).join('');
+}
+
+function updatePlatformFee() {
+  const val = parseInt(document.getElementById('adminFeeInput').value, 10);
+  if (val && val > 0) {
+    appState.leadFee = val;
+    saveState();
+    showToast(`Platform lead fee updated to ₹${val} per side.`);
+    renderAll();
+  }
+}
+
+// ==================== BILINGUAL TOGGLE (EN / HI) ====================
+function toggleLanguage() {
+  appState.lang = appState.lang === 'en' ? 'hi' : 'en';
+  const isHi = appState.lang === 'hi';
+  document.getElementById('t_active_view').textContent = isHi ? 'सक्रिय डैशबोर्ड:' : 'Active Dashboard View:';
+  document.getElementById('t_view_hint').textContent = isHi ? '(पूरा फ्लो टेस्ट करने के लिए कभी भी अकाउंट बदलें)' : '(Switch accounts anytime to test the full Provider ↔ Kamgar flow)';
+  document.getElementById('t_prov_wallet').textContent = isHi ? 'वर्क प्रोवाइडर वॉलेट बैलेंस' : 'Work Provider Wallet Balance';
+  document.getElementById('t_post_job').textContent = isHi ? '📢 कामगार को काम की रिक्वेस्ट भेजें' : '📢 Send Work Request to Kamgars';
+  saveState();
+  showToast(isHi ? 'भाषा हिंदी में बदल दी गई है' : 'Language switched to English');
+}
+
+function renderAll() {
+  renderProviderDashboard();
+  renderKamgarDashboard();
+  renderAdminDashboard();
+}
+
+// Initialize App on Work Provider View
+switchView('provider');
+</script>
+</body>
+</html>
